@@ -26,25 +26,27 @@ list_t *list_t_create(void);
 
 list_t *list_t_load_file(const char *filename);
 
-void list_t_destroy(list_t *table);
+void list_t_destroy(list_t *list);
 
-void *list_t_get(list_t *table, const char *key);
+void *list_t_get(list_t *list, const char *key);
 
-int list_t_add(list_t *table, const char *key, void *value);
+int list_t_add(list_t *list, const char *key, void *value);
 
-int list_t_add_node(list_t *table, node_t *node);
+int list_t_add_node(list_t *list, node_t *node);
 
-size_t list_t_length(list_t *table);
+size_t list_t_length(list_t *list);
+
+int list_t_empty(list_t *list);
 
 typedef struct {
     const char *key; 
     void *value;     
 
-    list_t *_table;       
+    list_t *_list;       
     size_t _index;   
 } list_ti;
 
-list_ti list_t_iterator(list_t *table);
+list_ti list_t_iterator(list_t *list);
 
 int list_t_next(list_ti *it);
 

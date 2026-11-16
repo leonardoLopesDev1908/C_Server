@@ -4,6 +4,18 @@
 
 #include "linked_list.h"
 
+static int list_t_create_file(const char *filename) {
+    FILE *file = fopen(filename, "w");
+    
+    if(file == NULL){
+        printf("[ERROR] Unable to create a new file %s\n", filename);
+        return -1;
+    }
+
+    fclose(file);
+    return 0;
+}
+
 list_t *list_t_create()
 {
     list_t *list = (list_t*)malloc(sizeof(list_t) * LIST_MAX_SIZE);
@@ -23,8 +35,10 @@ list_t *list_t_load_file(const char* filename)
 
     if(file == NULL)
     {
-        printf("[ERROR] fopen\n");
-        return NULL;
+        printf("[WARN] No file found. Trying to create one...\n");
+        if(list_t_create_file(filename) != 0)
+            return NULL;
+        return list;
     }
 
     char line[256];
@@ -50,34 +64,42 @@ list_t *list_t_load_file(const char* filename)
     return list;
 }
 
-void list_t_destroy(list_t *table)
+void list_t_destroy(list_t *list)
 {
-    pthread_mutex_destroy(&table->lock);
-    free(table);
+    pthread_mutex_destroy(&list->lock);
+    free(list);
 }
 
-int list_t_add(list_t *table, const char *key, void *value)
+int list_t_add(list_t *list, const char *key, void *value)
 {
     return 0;
 }
 
-int list_t_add_node(list_t *table, node_t *node)
+int list_t_add_node(list_t *list, node_t *node)
 {
-    if(table->count == LIST_MAX_SIZE)
+    pthread_mutex_lock(&list->lock);
+    if(list->count == LIST_MAX_SIZE)
     {
         printf("[ERROR] List %c is full\n", node->key[0]);
         return -1;
     }
 
-    if(table->first_node == NULL)
+    if(list->first_node == NULL)
     {
-        table->first_node = node;
+        list->first_node = node;
     } else {
-        node_t *last = table->last_node;
+        node_t *last = list->last_node;
         last->next = node;
-        table->last_node = node;
+        list->last_node = node;
     }
     
-    table->count++;
+    list->count++;
+    pthread_mutex_unlock(&list->lock);
+
     return 0;
+}
+
+int list_t_empty(list_t *list) 
+{
+    return list->count == 0;
 }

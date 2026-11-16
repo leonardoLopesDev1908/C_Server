@@ -17,11 +17,12 @@ typedef struct {
 
 static void *server_loop(void *args)
 {
+  printf("[WARN] Entered server_loop\n");
   session_info_t *session = (session_info_t*)args;
-  while(listen(session->server->socket, BACKLOG) == 0)
   {
     pthread_mutex_lock(session->server->lock);
     if(session->server->stop){
+      printf("Server stopping...\n");
       pthread_mutex_unlock(session->server->lock);
       return NULL;
     }
@@ -45,8 +46,9 @@ static void *server_loop(void *args)
     new_session->next = NULL;
 
     t_pool_add_work(session->server->tp, new_session);    
-  }
-
+  } while(listen(session->server->socket, BACKLOG) == 0);
+ 
+  printf("[WARN] Left server_loop while loop\n");  
   return NULL;
 }
 

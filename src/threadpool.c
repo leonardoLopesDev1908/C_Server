@@ -47,7 +47,7 @@ t_pool *t_pool_init(int num)
   pthread_t thread;
 
   for(int i = 0; i < num; i++){
-    pthread_create(&thread, NULL, thread_work_loop, NULL);
+    pthread_create(&thread, NULL, thread_work_loop, tp);
     pthread_detach(thread);
   }
   
