@@ -18,11 +18,4 @@ int is_invalid(socket_t s);
 
 int is_socket_error(socket_t s);
 
-typedef enum {
-  TCP = 1,
-  UDP = 2,
-} socket_type;
-  
-socket_t new_socket(socket_type type);
-
 #endif

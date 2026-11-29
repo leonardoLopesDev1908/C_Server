@@ -3,7 +3,7 @@
 #include "network_init.h"
 
 #ifdef _WIN32
-#define SOCKET -1
+#define INVALID_SOCKET -1
 
 void close_socket(socket_t s) { closesocket(s); }
 
@@ -24,10 +24,4 @@ int is_socket_error(socket_t s) { return s == -1; }
 
 #endif
 
-socket_t new_socket(socket_type type)
-{
-  socket_t new_socket = (socket_t)socket(AF_INET, type, 0);
-
-  return new_socket;
-}
 
