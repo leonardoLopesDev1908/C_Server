@@ -21,8 +21,8 @@ typedef struct {
     pthread_mutex_t *lock;
 } server_t;
 
-server_t *server_init(const char* address, const char *port, int fd_size);
+server_t *server_init(const char* address, const char *port);
+int server_loop(server_t *server, int fd_size, int timeout);
 void server_destroy(server_t *server);
-
 
 #endif

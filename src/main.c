@@ -5,15 +5,20 @@
 #define HOST "127.0.0.1"
 #define PORT "6767"
 #define MAX_CONNECTIONS 5
+#define TIMEOUT -1
 
 int main(){
     
     printf("Hello, world!\n");
-    server_t *server = server_init(HOST, PORT, MAX_CONNECTIONS);
+    server_t *server = server_init(HOST, PORT);
         
     if(server != NULL)
     {
         printf("Server running on %s: %s\n", HOST, PORT);
+        if(server_loop(server, MAX_CONNECTIONS, TIMEOUT) != 0){
+            printf("[ERROR] serer_loop\n");
+            return 1;
+        }
     } else {
         printf("[ERROR] error on server init\n");
     }

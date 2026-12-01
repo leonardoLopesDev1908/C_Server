@@ -51,7 +51,7 @@ static void *server_loop(void *args)
 #endif
 
 //https://beej.us/guide/bgnet/
-server_t *server_init(const char *address, const char *port, int fd_size)
+server_t *server_init(const char *address, const char *port)
 {
   if(platform_init() != 0){
     printf("[ERROR] platform_init\n");
@@ -67,15 +67,18 @@ server_t *server_init(const char *address, const char *port, int fd_size)
   server->tp = t_pool_init(max_threads);
 //server->parser = parser_init();i
 
-  poll_info_t *infos = (poll_info_t*)malloc(sizeof(poll_info_t));
-
-  infos->fd = server->socket;
-  infos->fd_size = fd_size;
-
-  pthread_create(&server->thread, NULL, start_loop, (void*)infos);
-  pthread_detach(server->thread);
-  
   return server;
+}
+
+int server_loop(server_t *server, int fd_size, int timeout) {
+
+    poll_info_t *infos = (poll_info_t*)malloc(sizeof(poll_info_t));
+
+    infos->fd = server->socket;
+    infos->fd_size = fd_size;
+    infos->timeout = timeout;
+
+    return start_loop((void*)infos);
 }
 
 void server_destroy(server_t *server)

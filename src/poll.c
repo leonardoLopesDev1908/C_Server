@@ -49,7 +49,7 @@ void del_from_pfds(struct pollfd pfds[], int i, int *fd_count)
     (*fd_count)--;
 }
 
-void handle_new_connection(socket_t listener, int *fd_count,
+void handle_new_connection(int listener, int *fd_count,
                         int *fd_size, struct pollfd **pfds)
 {
     struct sockaddr_storage remoteaddr; //Client address
@@ -73,7 +73,7 @@ void handle_new_connection(socket_t listener, int *fd_count,
     }
 }
 
-void handle_client_data(socket_t listener, int *fd_count,
+void handle_client_data(int listener, int *fd_count,
                         struct pollfd *pfds, int *pfd_i)
 {
     char buf[256]; // Bufferforclient data
@@ -109,7 +109,7 @@ void handle_client_data(socket_t listener, int *fd_count,
     }
 }
 
-void process_connections(socket_t listener, int *fd_count, int *fd_size,
+void process_connections(int listener, int *fd_count, int *fd_size,
                             struct pollfd **pfds)
 {
     for(int i = 0; i < *fd_count; i++) {
@@ -123,13 +123,13 @@ void process_connections(socket_t listener, int *fd_count, int *fd_size,
     }
 }
 
-void *start_loop(void *args) {
+int start_loop(void *args) {
     poll_info_t *infos = (poll_info_t*)args;
     int fdcount;
     
     struct pollfd *pfds = (struct pollfd*)malloc(sizeof(*pfds) * infos->fd_size);
  
-    pfds[0].fd = infos->fd;
+    pfds[0].fd = (int)infos->fd;
     pfds[0].events = POLLIN;
 
     fdcount = 1;
@@ -146,13 +146,13 @@ void *start_loop(void *args) {
 
         if(poll_count <= 0){
             printf("[WARN] exiting...\n");
-            return NULL;
+            return 1;
         }
 
-        process_connections(infos->fd, &fdcount, &(infos->fd_size), &pfds);
+        process_connections((int)infos->fd, &fdcount, &(infos->fd_size), &pfds);
 
     } while(true);
 
-    return NULL;
+    return 0;
 }
 
