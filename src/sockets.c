@@ -1,3 +1,7 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include "sockets.h"
 
 #include "network_init.h"
@@ -9,8 +13,6 @@ void close_socket(socket_t s) { closesocket(s); }
 
 int is_invalid(socket_t s) { return s == INVALID_SOCKET; }
 
-int is_socket_error(socket_t s) { return s == SOCKET_ERROR; }
-
 #elif __linux__
 
 #include <sys/socket.h>
@@ -18,10 +20,43 @@ int is_socket_error(socket_t s) { return s == SOCKET_ERROR; }
 
 void close_socket(socket_t s) { close(s); }
 
-int is_invalid(socket_t s) { return s == -1; }
-
 int is_socket_error(socket_t s) { return s == -1; }
 
 #endif
 
+socket_t get_listener_socket(const char *host, const char *port, socket_type type) {
+    socket_t listener;
+    int yes = 1;
+    
+    listener = (socket_t)socket(AF_INET, type, 0);
 
+    if(listener == -1){
+        printf("[ERROR] invalid new socket\n");
+        return -1;
+    }
+
+    struct addrinfo hints, *res;
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_flags = AI_PASSIVE;
+
+    if(getaddrinfo(host, port, &hints, &res) != 0)
+    {
+        printf("[ERROR]: getaddrinfo\n");
+        freeaddrinfo(res);   
+        return -1;
+    }
+
+    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(int));
+    
+    if(bind(listener, res->ai_addr, res->ai_addrlen) != 0)
+    {
+        printf("[ERROR]: bind\n");
+        close_socket(listener);
+        freeaddrinfo(res);
+        return -1;
+    };
+
+    return listener;
+}

@@ -1,11 +1,8 @@
 //The following code was developed by Beejs and is available at:
 //https://beej.us/guide/bgnet/pdf/bgnet_usl_c_1.pdf
 
-#include "poll.h"
+#include "poll_config.h"
 #include "sockets.h"
-
-
-#define PORT "9034" // Port we're listening on telnet , the server should detect the discon
 
 //Convert socket to IP address string.
 //addr: struct sockaddr_in or struct sockaddr_in6
@@ -31,52 +28,6 @@ const char *inet_ntop2(void *addr, char *buf, size_t size)
     return inet_ntop(sas->ss_family, src, buf, size);
 }
 
-socket_t get_listener_socket(void)
-{
-    socket_t listener; // Listening socketdescriptor
-    int yes=1; //Forsetsockopt() SO_REUSEADDR,below
-    int rv;
-
-    struct addrinfo hints, *ai;
-
-    memset(&hints, 0, sizeof hints);
-    hints.ai_family = AF_INET;
-    hints.ai_socktype = SOCK_STREAM;
-    hints.ai_flags = AI_PASSIVE;
-    
-    if ((rv = getaddrinfo(NULL, PORT, &hints, &ai)) != 0) {
-       fprintf(stderr, "poll server: %s\n", gai_strerror(rv));
-       exit(1);
-    }
-
-    listener = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
- 
-    if (listener < 0) {
-        printf("[ERROR] socket\n");
-        return -1;
-    }
-        
-    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(int));
-    
-    if (bind(listener, ai->ai_addr, ai->ai_addrlen) < 0) {
-        close(listener);
-        printf("[ERROR] bind\n");
-        return -1;
-    }
-    
-    if (ai == NULL) {
-        return -1;
-    }
-
-    freeaddrinfo(ai); // All donewith this
-
-    if (listen(listener, 10) == -1) {
-        return -1;
-    }
-
-    return listener;
-}
-
 void add_to_pfds(struct pollfd **pfds, int newfd, int *fd_count, int *fd_size)
 {
     if(*fd_count == *fd_size) {
@@ -98,7 +49,7 @@ void del_from_pfds(struct pollfd pfds[], int i, int *fd_count)
     (*fd_count)--;
 }
 
-void handle_new_connection(int listener, int *fd_count,
+void handle_new_connection(socket_t listener, int *fd_count,
                         int *fd_size, struct pollfd **pfds)
 {
     struct sockaddr_storage remoteaddr; //Client address
@@ -122,7 +73,7 @@ void handle_new_connection(int listener, int *fd_count,
     }
 }
 
-void handle_client_data(int listener, int *fd_count,
+void handle_client_data(socket_t listener, int *fd_count,
                         struct pollfd *pfds, int *pfd_i)
 {
     char buf[256]; // Bufferforclient data
@@ -144,7 +95,6 @@ void handle_client_data(int listener, int *fd_count,
         del_from_pfds(pfds, *pfd_i, fd_count);
 
         (*pfd_i)--;
-
     } else { //We got some good data from a client
         printf("poll server: recv from fd %d: %.*s", sender_fd, nbytes, buf);
         
@@ -159,7 +109,7 @@ void handle_client_data(int listener, int *fd_count,
     }
 }
 
-void process_connections(int listener, int *fd_count, int *fd_size,
+void process_connections(socket_t listener, int *fd_count, int *fd_size,
                             struct pollfd **pfds)
 {
     for(int i = 0; i < *fd_count; i++) {
@@ -173,38 +123,36 @@ void process_connections(int listener, int *fd_count, int *fd_size,
     }
 }
 
-int start_loop(const char *host, const char *port, int fd_size) {
-    socket_t listener;
+void *start_loop(void *args) {
+    poll_info_t *infos = (poll_info_t*)args;
     int fdcount;
-
-    struct pollfd &pfds = malloc(sizeof(*pfds) * fsize);
-
-    listener = get_listener_socket();
-
-    if(listener == -1) {
-        printf("[ERROR] get_listener_socket()\n");
-        return 1;
-    }
+    
+    struct pollfd *pfds = (struct pollfd*)malloc(sizeof(*pfds) * infos->fd_size);
  
-    pfds[0].fd = listener;
+    pfds[0].fd = infos->fd;
     pfds[0].events = POLLIN;
 
     fdcount = 1;
 
+    int poll_count;
+    
     do {
-        int poll_count = poll(pfds, fdcount, -1);
+#ifdef __linux__
+        poll_count = poll(pfds, fdcount, -1);
+
+#elifdef _WIN32
+        poll_count = WSAPoll(pfds, fdcount, -1);
+#endif
 
         if(poll_count <= 0){
-        
-        printf("[WARN] exiting...\n");
-            return 1;
+            printf("[WARN] exiting...\n");
+            return NULL;
         }
 
-        process_connections(listener, &fdcount, &fsize, &pfds);
+        process_connections(infos->fd, &fdcount, &(infos->fd_size), &pfds);
 
     } while(true);
 
-    return 0;
+    return NULL;
 }
 
-#endif

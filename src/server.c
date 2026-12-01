@@ -10,14 +10,10 @@
 
 #define BACKLOG 10
 
-typedef struct {
-  server_t *server;
-  struct addrinfo *addr;
-} session_info_t;
-
+#if 0
 static void *server_loop(void *args)
 {
-  printf("[WARN] Entered server_loop\n");
+    printf("[WARN] Entered server_loop\n");
   session_info_t *session = (session_info_t*)args;
   {
     pthread_mutex_lock(session->server->lock);
@@ -49,11 +45,13 @@ static void *server_loop(void *args)
   } while(listen(session->server->socket, BACKLOG) == 0);
  
   printf("[WARN] Left server_loop while loop\n");  
-  return NULL;
+  
+    return NULL;    
 }
+#endif
 
 //https://beej.us/guide/bgnet/
-server_t *server_init(socket_type type, const char *address, const char *port)
+server_t *server_init(const char *address, const char *port, int fd_size)
 {
   if(platform_init() != 0){
     printf("[ERROR] platform_init\n");
@@ -63,43 +61,18 @@ server_t *server_init(socket_type type, const char *address, const char *port)
   server_t *server = (server_t*)malloc(sizeof(server_t));
   memset(server, 0, sizeof(server_t));
   
-  server->socket = new_socket(type);
-
-  if(server->socket == -1){
-    printf("[ERROR] invalid new socket\n");
-    return NULL;
-  }
+  server->socket = get_listener_socket(address, port, 1);
   
   long max_threads = get_max_threads();
   server->tp = t_pool_init(max_threads);
 //server->parser = parser_init();i
 
-  struct addrinfo hints, *res;
-  memset(&hints, 0, sizeof(hints));
-  hints.ai_family = AF_UNSPEC;
-  hints.ai_socktype = type;
-  hints.ai_flags = AI_PASSIVE;
-  
-  if(getaddrinfo(address, port, &hints, &res) != 0)
-  {
-    printf("[ERROR]: getaddrinfo\n");
-    freeaddrinfo(res);
-    return NULL;
-  }
+  poll_info_t *infos = (poll_info_t*)malloc(sizeof(poll_info_t));
 
-  if(bind(server->socket, res->ai_addr, res->ai_addrlen) != 0)
-  {
-    printf("[ERROR]: bind\n");
-    freeaddrinfo(res);
-    return NULL;
-  };
+  infos->fd = server->socket;
+  infos->fd_size = fd_size;
 
-  session_info_t *session_info = (session_info_t*)malloc(sizeof(session_info_t));
-  
-  session_info->server = server;
-  session_info->addr = res;
-  
-  pthread_create(&server->thread, NULL, server_loop, (void*)session_info);
+  pthread_create(&server->thread, NULL, start_loop, (void*)infos);
   pthread_detach(server->thread);
   
   return server;
@@ -121,3 +94,4 @@ void server_destroy(server_t *server)
     free(server);
     printf("Server down\n");
 }
+

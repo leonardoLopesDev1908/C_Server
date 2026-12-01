@@ -4,7 +4,7 @@
 #include <pthread.h>
 
 #include "parser.h"
-#include "session.h"
+#include "poll_config.h"
 #include "sockets.h"
 #include "threadpool.h"
 
@@ -21,7 +21,7 @@ typedef struct {
     pthread_mutex_t *lock;
 } server_t;
 
-server_t *server_init(socket_type type, const char* address, const char *port);
+server_t *server_init(const char* address, const char *port, int fd_size);
 void server_destroy(server_t *server);
 
 
