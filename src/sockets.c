@@ -24,6 +24,8 @@ int is_socket_error(socket_t s) { return s == -1; }
 
 #endif
 
+#define BACKLOG 5
+
 socket_t get_listener_socket(const char *host, const char *port, socket_type type) {
     socket_t listener;
     int yes = 1;
@@ -57,6 +59,13 @@ socket_t get_listener_socket(const char *host, const char *port, socket_type typ
         freeaddrinfo(res);
         return -1;
     };
+
+    if(listen(listener, BACKLOG) != 0) {
+        printf("[ERROR]: listen\n");
+        close_socket(listener);
+        freeaddrinfo(res);
+        return -1;
+    }
 
     return listener;
 }

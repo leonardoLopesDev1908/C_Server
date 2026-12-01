@@ -55,7 +55,7 @@ void handle_new_connection(int listener, int *fd_count,
     struct sockaddr_storage remoteaddr; //Client address
     socklen_t addrlen;
     int newfd; // Newly accept()edsocket descriptor
-    char remoteIP[INET6_ADDRSTRLEN];
+    char remoteIP[INET_ADDRSTRLEN];
 
     addrlen = sizeof remoteaddr;
     newfd = accept(listener, (struct sockaddr *)&remoteaddr, &addrlen);
