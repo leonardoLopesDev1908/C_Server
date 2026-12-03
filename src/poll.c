@@ -9,6 +9,8 @@
 
 //Turn THREAD_SAFE
 void add_to_pfds(struct pollfd **pfds, int newfd, int *fd_count, int *fd_size) {
+    printf("[LOG] add_to_pfds\n");
+
     if(*fd_count == *fd_size){
         printf("[ERROR] pollfd is currently full\n");
         return;
@@ -40,6 +42,8 @@ void del_from_pfds(struct pollfd pfds[], socket_t client_fd, int *fd_count) {
 }
 
 int start_loop(void *args, on_data_receive data_cb, on_new_client client_cb) {
+    printf("[LOG] entered on start_loop\n");
+    
     poll_info_t *infos = (poll_info_t*)args;
     
     struct pollfd *pfds = (struct pollfd*)malloc(sizeof(*pfds) * infos->fd_size);
@@ -50,20 +54,26 @@ int start_loop(void *args, on_data_receive data_cb, on_new_client client_cb) {
     infos->poll = &pfds;
 
     int *fd_count = &(infos->fd_count);
+    *fd_count = 1;
+
 
     int poll_count;
-    
     do {
 #ifdef __linux__
-        poll_count = poll(pfds, infos->fd_count, -1);
+        
+        poll_count = poll(pfds, *fd_count, -1);
 
 #elifdef _WIN32
+        
         poll_count = WSAPoll(pfds, fdcount, -1);
-#endif
 
+#endif
+            
         if(poll_count <= 0){
             printf("[WARN] exiting...\n");
             return 1;
+        }else{
+            printf("[LOG] poll_count: %d\n", poll_count);
         }
 
         for(int i = 0; i < *fd_count; i++) {

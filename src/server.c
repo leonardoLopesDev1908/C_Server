@@ -66,6 +66,7 @@ int new_data_cb(poll_info_t *infos, socket_t client_fd) {
 
 int new_client_cb(poll_info_t *infos){
     
+    printf("[LOG] new_client_cb\n");
     struct sockaddr_storage remoteaddr;
     socklen_t addrlen = sizeof(remoteaddr);
     socket_t newfd = accept(infos->fd, (struct sockaddr *)&remoteaddr, &addrlen);
