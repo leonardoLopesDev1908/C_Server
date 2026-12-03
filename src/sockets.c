@@ -24,6 +24,8 @@ int is_socket_error(socket_t s) { return s == -1; }
 
 #endif
 
+
+//USAR O BACKLOG DEFINIDO EM server.c
 #define BACKLOG 5
 
 socket_t get_listener_socket(const char *host, const char *port, socket_type type) {

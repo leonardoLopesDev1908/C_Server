@@ -5,50 +5,12 @@
 #include <sys/types.h>
 #include <netdb.h>
 
+#include "poll_config.h"
 #include "server.h"
 #include "system_info.h"
 
 #define BACKLOG 10
-
-#if 0
-static void *server_loop(void *args)
-{
-    printf("[WARN] Entered server_loop\n");
-  session_info_t *session = (session_info_t*)args;
-  {
-    pthread_mutex_lock(session->server->lock);
-    if(session->server->stop){
-      printf("Server stopping...\n");
-      pthread_mutex_unlock(session->server->lock);
-      return NULL;
-    }
-    pthread_mutex_unlock(session->server->lock);
-    
-    int client_socket;
-
-    if((client_socket = accept(
-                               session->server->socket,
-                               session->addr->ai_addr,
-                               NULL)) != 0);
-    {
-      printf("[ERROR] accept connection\n");
-      return NULL;
-    }
-
-    t_work_t *new_session = (t_work_t*)malloc(sizeof(t_work_t));
-
-    new_session->arg = &client_socket;
-    //new_session->func(session_stream);
-    new_session->next = NULL;
-
-    t_pool_add_work(session->server->tp, new_session);    
-  } while(listen(session->server->socket, BACKLOG) == 0);
- 
-  printf("[WARN] Left server_loop while loop\n");  
-  
-    return NULL;    
-}
-#endif
+#define BUFFER_SIZE 4096
 
 //https://beej.us/guide/bgnet/
 server_t *server_init(const char *address, const char *port)
@@ -72,6 +34,67 @@ server_t *server_init(const char *address, const char *port)
   return server;
 }
 
+int new_data_cb(poll_info_t *infos, socket_t client_fd) {
+     char buffer[BUFFER_SIZE];
+     size_t bytes;
+
+     bytes = read(client_fd, &buffer, BUFFER_SIZE);
+
+     if(bytes <= 0){
+        printf("[LOG] ending connection with socket %d\n", client_fd); 
+        return 0;
+     }
+
+     /*
+     request_t* req = parse(buffer);
+
+     if(req == NULL){
+     
+     }
+
+     if(req->method == GET){
+     
+     } else {
+     
+     }
+    
+    */
+
+     return 0;
+}
+
+
+int new_client_cb(poll_info_t *infos){
+    
+    struct sockaddr_storage remoteaddr;
+    socklen_t addrlen = sizeof(remoteaddr);
+    socket_t newfd = accept(infos->fd, (struct sockaddr *)&remoteaddr, &addrlen);
+
+    if (newfd < 0) {
+        perror("accept");
+        return -1;
+    }
+
+    if (remoteaddr.ss_family != AF_INET) {
+        printf("[ERROR] Only IPv4 addresses are accepted for now\n");
+        close(newfd);
+        return -1;
+    }
+
+    char remote_ip[INET_ADDRSTRLEN];
+    struct sockaddr_in *addr4 = (struct sockaddr_in *)&remoteaddr;
+
+    if (inet_ntop(AF_INET, &addr4->sin_addr, remote_ip, sizeof(remote_ip)) == NULL) {
+        perror("inet_ntop");
+        close_socket(newfd);
+        return -1;
+    }
+
+    printf("poll server: new connection from %s on socket %d\n", remote_ip, newfd);  
+    
+    return 0;
+}
+
 int server_loop(server_t *server, int fd_size, int timeout) {
 
     poll_info_t *infos = (poll_info_t*)malloc(sizeof(poll_info_t));
@@ -79,8 +102,7 @@ int server_loop(server_t *server, int fd_size, int timeout) {
     infos->fd = server->socket;
     infos->fd_size = fd_size;
     infos->timeout = timeout;
-
-    return start_loop((void*)infos);
+    return start_loop((void*)infos, new_data_cb, new_client_cb);
 }
 
 void server_destroy(server_t *server)
