@@ -53,8 +53,10 @@ static void *server_loop(void *args)
 //https://beej.us/guide/bgnet/
 server_t *server_init(const char *address, const char *port)
 {
-  if(platform_init() != 0){
-    printf("[ERROR] platform_init\n");
+
+  int rv;
+  if((rv = platform_init()) != 0){
+    printf("[ERROR] platform_init: %s\n", strerror(rv));
     return NULL;
   }
   

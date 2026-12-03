@@ -29,11 +29,12 @@ int is_socket_error(socket_t s) { return s == -1; }
 socket_t get_listener_socket(const char *host, const char *port, socket_type type) {
     socket_t listener;
     int yes = 1;
-    
+    int rv;
+
     listener = (socket_t)socket(AF_INET, type, 0);
 
     if(listener == -1){
-        printf("[ERROR] invalid new socket\n");
+        printf("[ERROR] socket: %s\n", strerror(listener));
         return -1;
     }
 
@@ -43,25 +44,25 @@ socket_t get_listener_socket(const char *host, const char *port, socket_type typ
     hints.ai_socktype = SOCK_STREAM;
     hints.ai_flags = AI_PASSIVE;
 
-    if(getaddrinfo(host, port, &hints, &res) != 0)
+    if((rv = getaddrinfo(host, port, &hints, &res)) != 0)
     {
-        printf("[ERROR]: getaddrinfo\n");
+        printf("[ERROR] getaddrinfo: %s\n", strerror(rv));
         freeaddrinfo(res);   
         return -1;
     }
 
     setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(int));
     
-    if(bind(listener, res->ai_addr, res->ai_addrlen) != 0)
+    if((rv = bind(listener, res->ai_addr, res->ai_addrlen)) != 0)
     {
-        printf("[ERROR]: bind\n");
+        printf("[ERROR] bind: %s\n", strerror(rv));
         close_socket(listener);
         freeaddrinfo(res);
         return -1;
     };
 
-    if(listen(listener, BACKLOG) != 0) {
-        printf("[ERROR]: listen\n");
+    if((rv = listen(listener, BACKLOG)) != 0) {
+        printf("[ERROR] listen: %s\n", strerror(rv));
         close_socket(listener);
         freeaddrinfo(res);
         return -1;

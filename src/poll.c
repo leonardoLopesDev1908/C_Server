@@ -1,6 +1,8 @@
 //The following code was developed by Beejs and is available at:
 //https://beej.us/guide/bgnet/pdf/bgnet_usl_c_1.pdf
 
+#include <stdbool.h>
+
 #include "poll_config.h"
 #include "sockets.h"
 

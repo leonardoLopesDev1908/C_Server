@@ -16,7 +16,7 @@ int main(){
     {
         printf("Server running on %s: %s\n", HOST, PORT);
         if(server_loop(server, MAX_CONNECTIONS, TIMEOUT) != 0){
-            printf("[ERROR] serer_loop\n");
+            printf("[ERROR] server_loop\n");
             return 1;
         }
     } else {
