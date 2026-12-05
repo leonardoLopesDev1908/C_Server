@@ -15,23 +15,30 @@
 //https://beej.us/guide/bgnet/
 server_t *server_init(const char *address, const char *port)
 {
+    int rv;
+    if((rv = platform_init()) != 0){
+        printf("[ERROR] platform_init: %s\n", strerror(rv));
+        return NULL;
+    }
+  
+    server_t *server = (server_t*)malloc(sizeof(server_t));
+    memset(server, 0, sizeof(server_t));
+  
+    server->socket = get_listener_socket(address, port, 1);
+  
+    long max_threads = get_max_threads();
+    server->tp = t_pool_init(max_threads);
+    //server->parser = parser_init();i
 
-  int rv;
-  if((rv = platform_init()) != 0){
-    printf("[ERROR] platform_init: %s\n", strerror(rv));
-    return NULL;
-  }
-  
-  server_t *server = (server_t*)malloc(sizeof(server_t));
-  memset(server, 0, sizeof(server_t));
-  
-  server->socket = get_listener_socket(address, port, 1);
-  
-  long max_threads = get_max_threads();
-  server->tp = t_pool_init(max_threads);
-//server->parser = parser_init();i
+    server->logs = init_log_system();
+    if(server->logs == NULL){
+        log_error("init_log\n", NULL);
+        return NULL;
+    }
 
-  return server;
+    log_server_init(address, port, server->logs);
+    
+    return server;
 }
 
 int new_data_cb(poll_info_t *infos, socket_t client_fd) {
@@ -59,6 +66,8 @@ int new_data_cb(poll_info_t *infos, socket_t client_fd) {
      }
     
     */
+    
+     log_new_message(buffer, client_fd, infos->logs); 
 
      return 0;
 }
@@ -93,6 +102,8 @@ int new_client_cb(poll_info_t *infos){
 
     printf("poll server: new connection from %s on socket %d\n", remote_ip, newfd);  
     
+    log_new_connection(remote_ip, infos->logs); 
+
     return 0;
 }
 
@@ -103,12 +114,14 @@ int server_loop(server_t *server, int fd_size, int timeout) {
     infos->fd = server->socket;
     infos->fd_size = fd_size;
     infos->timeout = timeout;
+    infos->logs = server->logs;
     return start_loop((void*)infos, new_data_cb, new_client_cb);
 }
 
 void server_destroy(server_t *server)
 {
     close_socket(server->socket);
+    close_log_system(server->logs);
     t_pool_destroy(server->tp);
     platform_cleanup();
 
@@ -118,7 +131,7 @@ void server_destroy(server_t *server)
     pthread_mutex_lock(server->lock);
     server->stop = 1;
     pthread_mutex_unlock(server->lock);
-    
+   
     free(server);
     printf("Server down\n");
 }

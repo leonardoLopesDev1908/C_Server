@@ -20,6 +20,7 @@ typedef POLLRDNORM POLLIN
 
 #endif
 
+#include "log.h"
 #include "sockets.h"
 
 typedef struct {
@@ -28,6 +29,7 @@ typedef struct {
     int fd_count;
     int timeout;
     struct pollfd **poll;
+    log_info_t *logs;
 } poll_info_t;
 
 typedef int (*on_data_receive)(poll_info_t *infos, socket_t client_fd);

@@ -3,6 +3,7 @@
 
 #include <pthread.h>
 
+#include "log.h"
 #include "parser.h"
 #include "poll_config.h"
 #include "sockets.h"
@@ -11,6 +12,7 @@
 typedef struct {
     socket_t socket;
     t_pool *tp;
+    log_info_t *logs;
 
     int stop;
     int client_count;
