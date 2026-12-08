@@ -4,7 +4,7 @@
 typedef enum {
     GET = 0,
     POST,
-    DELETE,
+    DEL,
     PUT
 } message_method;
 

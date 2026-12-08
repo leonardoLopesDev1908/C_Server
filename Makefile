@@ -5,30 +5,36 @@ EXE := $(BUILD_DIR)/main
 SRC := $(wildcard $(SRC_DIR)/*.c)
 OBJ := $(SRC:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 
-CPPFLAGS := -Iinclude -MMD -MP
-CFLAGS   := -Wall
-LDFLAGS  := -pthread
+ROOT_DIR := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
 
 ifeq ($(OS),Windows_NT)
-	RM_DIR = if exist $(BUILD_DIR) rmdir /s /q $(BUILD_DIR)
-    RM_FILE = if exist $(EXE).exe del /f /q $(EXE).exe
-    MKDIR = if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+	SHELL := cmd.exe
+	RM_DIR = rmdir $(BUILD_DIR) -Recurse -Force
+    RM_FILE = del $(EXE).exe
+    MKDIR = mkdir $(BUILD_DIR)
     TARGET_EXT := .exe
+	LDLIBS := -lws2_32 
 else
     RM_DIR = rm -rf $(BUILD_DIR)
-    RM_FILE = rm -f $(TARGET)
-    MKDIR = mkdir -p $(BUILD_DIR)
+    RM_FILE = rm -f $(EXE)
+	MKDIR = mkdir -p $(BUILD_DIR)
     TARGET_EXT :=
+	LDLIBS := 
 endif
+
+CPPFLAGS := -Iinclude -MMD -MP -DROOT_DIR=\"$(ROOT_DIR)\"
+CFLAGS   := -Wall
+LDFLAGS  := -pthread
 
 .PHONY: all clean
 
 all: $(EXE)
 
 $(EXE): $(OBJ) | $(BUILD_DIR)
-	$(CC) $(LDFLAGS) $^ -o $@
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
+	@echo $(ROOT_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR):

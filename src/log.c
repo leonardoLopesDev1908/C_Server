@@ -25,7 +25,7 @@ log_info_t *init_log_system() {
         return NULL;
     }
 
-    if(snprintf(path, sizeof(path), "logs/%s.txt", day_str) < 0){
+    if(snprintf(path, sizeof(path), "%s/logs/%s.txt", ROOT_DIR, day_str) < 0){
         log_error("snprintf\n", NULL);
         return NULL;
     }
@@ -34,6 +34,7 @@ log_info_t *init_log_system() {
     
     if(file == NULL){
         log_error("open file\n", NULL);
+        perror("fopen");
         return NULL;
     }
 
@@ -56,7 +57,7 @@ void log_new_connection(const char *address, log_info_t *logs) {
 }
 
 void log_new_message(const char *buffer, socket_t client, log_info_t *logs) {
-    fprintf(logs->log_file, "%s: New message from socket %d\n", now(logs->current_time), client);
+    fprintf(logs->log_file, "%s: New message from socket %lld\n", now(logs->current_time), client);
 }
 
 void log_error(const char *message, log_info_t *logs) {

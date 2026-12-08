@@ -16,7 +16,9 @@
 
 #elif _WIN32
 
-typedef POLLRDNORM POLLIN
+#include <WinSock2.h>
+#include <Windows.h>
+#include <ws2tcpip.h>
 
 #endif
 
@@ -36,9 +38,9 @@ typedef int (*on_data_receive)(poll_info_t *infos, socket_t client_fd);
 
 typedef int (*on_new_client)(poll_info_t *infos);
 
-void add_to_pfds(struct pollfd **pfds, int newfd, int *fd_count, int *fd_size);
+void add_to_pfds(struct pollfd **pfds, socket_t newfd, int *fd_count, int *fd_size);
 
-void del_from_pfds(struct pollfd pfds[], int i, int *fd_count);
+void del_from_pfds(struct pollfd pfds[], socket_t i, int *fd_count);
 
 int start_loop(void *args, on_data_receive data_cb, on_new_client client_cb);
 

@@ -8,7 +8,7 @@
 #include "sockets.h"
 
 //Turn THREAD_SAFE
-void add_to_pfds(struct pollfd **pfds, int newfd, int *fd_count, int *fd_size) {
+void add_to_pfds(struct pollfd **pfds, socket_t newfd, int *fd_count, int *fd_size) {
     printf("[LOG] add_to_pfds\n");
 
     if(*fd_count == *fd_size){
@@ -65,7 +65,7 @@ int start_loop(void *args, on_data_receive data_cb, on_new_client client_cb) {
 
 #elifdef _WIN32
         
-        poll_count = WSAPoll(pfds, fdcount, -1);
+        poll_count = WSAPoll(pfds, *fd_count, -1);
 
 #endif
             

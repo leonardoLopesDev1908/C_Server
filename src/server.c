@@ -2,9 +2,20 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if __linux__
+
 #include <sys/types.h>
 #include <netdb.h>
 
+#elif _WIN32
+
+#include <WinSock2.h>
+#include <ws2tcpip.h>
+#include <Windows.h>
+
+#endif
+
+#include "network_init.h"
 #include "poll_config.h"
 #include "server.h"
 #include "system_info.h"
@@ -45,10 +56,10 @@ int new_data_cb(poll_info_t *infos, socket_t client_fd) {
      char buffer[BUFFER_SIZE];
      size_t bytes;
 
-     bytes = read(client_fd, &buffer, BUFFER_SIZE);
+     bytes = recv(client_fd, buffer, BUFFER_SIZE, 0);
 
      if(bytes <= 0){
-        printf("[LOG] ending connection with socket %d\n", client_fd); 
+        printf("[LOG] ending connection with socket %lld\n", client_fd); 
         return 0;
      }
 
@@ -87,7 +98,7 @@ int new_client_cb(poll_info_t *infos){
 
     if (remoteaddr.ss_family != AF_INET) {
         printf("[ERROR] Only IPv4 addresses are accepted for now\n");
-        close(newfd);
+        close_socket(newfd);
         return -1;
     }
 
@@ -100,7 +111,7 @@ int new_client_cb(poll_info_t *infos){
         return -1;
     }
 
-    printf("poll server: new connection from %s on socket %d\n", remote_ip, newfd);  
+    printf("poll server: new connection from %s on socket %lld\n", remote_ip, newfd);  
     
     log_new_connection(remote_ip, infos->logs); 
 

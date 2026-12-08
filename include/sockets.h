@@ -4,11 +4,18 @@
 #include "network_init.h"
 
 #ifdef _WIN32
+
+#include <WinSock2.h>
+#include <ws2tcpip.h>
+#include <Windows.h>
+
 typedef SOCKET socket_t;
+#define INVALID_S INVALID_SOCKET
 
 #elif __linux__
 
 typedef int socket_t;
+#define INVALID_S -1
 
 #endif
 
