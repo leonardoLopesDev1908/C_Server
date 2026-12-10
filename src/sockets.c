@@ -13,6 +13,8 @@ int is_invalid(socket_t s) { return s == INVALID_SOCKET; }
 
 #elif __linux__
 
+#include <netdb.h>
+#include <sys/types.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -76,6 +78,8 @@ socket_t get_listener_socket(const char *host, const char *port, socket_type typ
         freeaddrinfo(res);
         return -1;
     }
+
+    freeaddrinfo(res);
 
     return listener;
 }

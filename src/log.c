@@ -7,8 +7,11 @@
 
 static const char *now(time_t current_time){
     time(&current_time);
+    char *time_str = ctime(&current_time);
+    
+    time_str[strcspn(time_str, "\n")] = '\0';
 
-    return ctime(&current_time);
+    return time_str;
 }
 
 log_info_t *init_log_system() {
@@ -21,19 +24,19 @@ log_info_t *init_log_system() {
     char day_str[128];
 
     if(strftime(day_str, sizeof(day_str), "%F", tm_t) == 0){
-        log_error("strftime\n", NULL);
+        log_error("strftime", NULL);
         return NULL;
     }
 
     if(snprintf(path, sizeof(path), "%s/logs/%s.txt", ROOT_DIR, day_str) < 0){
-        log_error("snprintf\n", NULL);
+        log_error("snprintf", NULL);
         return NULL;
     }
     
     FILE *file = fopen(path, "a");
     
     if(file == NULL){
-        log_error("open file\n", NULL);
+        log_error("open file", NULL);
         perror("fopen");
         return NULL;
     }
@@ -57,7 +60,7 @@ void log_new_connection(const char *address, log_info_t *logs) {
 }
 
 void log_new_message(const char *buffer, socket_t client, log_info_t *logs) {
-    fprintf(logs->log_file, "%s: New message from socket %lld\n", now(logs->current_time), client);
+    fprintf(logs->log_file, "%s: New message from socket %d\n", now(logs->current_time), client);
 }
 
 void log_error(const char *message, log_info_t *logs) {

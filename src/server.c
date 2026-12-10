@@ -38,12 +38,12 @@ server_t *server_init(const char *address, const char *port)
     server->socket = get_listener_socket(address, port, 1);
   
     long max_threads = get_max_threads();
-    server->tp = t_pool_init(max_threads);
+    //server->tp = t_pool_init(max_threads);
     //server->parser = parser_init();i
 
     server->logs = init_log_system();
     if(server->logs == NULL){
-        log_error("init_log\n", NULL);
+        log_error("init_log", NULL);
         return NULL;
     }
 
@@ -59,7 +59,7 @@ int new_data_cb(poll_info_t *infos, socket_t client_fd) {
      bytes = recv(client_fd, buffer, BUFFER_SIZE, 0);
 
      if(bytes <= 0){
-        printf("[LOG] ending connection with socket %lld\n", client_fd); 
+        printf("[LOG] ending connection with socket %d\n", client_fd); 
         return 0;
      }
 
@@ -111,7 +111,7 @@ int new_client_cb(poll_info_t *infos){
         return -1;
     }
 
-    printf("poll server: new connection from %s on socket %lld\n", remote_ip, newfd);  
+    printf("poll server: new connection from %s on socket %d\n", remote_ip, newfd);  
     
     log_new_connection(remote_ip, infos->logs); 
 
@@ -131,19 +131,32 @@ int server_loop(server_t *server, int fd_size, int timeout) {
 
 void server_destroy(server_t *server)
 {
+    log_warn("Entered server_destroy", server->logs);
     close_socket(server->socket);
-    close_log_system(server->logs);
-    t_pool_destroy(server->tp);
+    
+    if(server->logs != NULL){
+        close_log_system(server->logs);
+        log_warn("Log system closed", server->logs);
+    }
+
+    if(server->tp != NULL) {
+        log_warn("Destroying threadpool", server->logs);
+        t_pool_destroy(server->tp);
+        log_warn("Threadpool destroyed", server->logs);
+    }
+        
     platform_cleanup();
 
     //free(server->parser);
-    free(server->tp);
 
     pthread_mutex_lock(server->lock);
     server->stop = 1;
     pthread_mutex_unlock(server->lock);
-   
+ 
+    pthread_cancel(server->thread);
+
+    pthread_mutex_destroy(server->lock);
     free(server);
-    printf("Server down\n");
+    log_warn("Leaving server_destroy", NULL);
 }
 

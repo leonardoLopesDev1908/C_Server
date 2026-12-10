@@ -2,10 +2,17 @@
 //https://beej.us/guide/bgnet/pdf/bgnet_usl_c_1.pdf
 
 #include <pthread.h>
+#include <signal.h>
 #include <stdbool.h>
 
 #include "poll_config.h"
 #include "sockets.h"
+
+volatile sig_atomic_t running = 1;
+
+static void handle_sigint(int signum) {
+    running = 0;  
+}
 
 //Turn THREAD_SAFE
 void add_to_pfds(struct pollfd **pfds, socket_t newfd, int *fd_count, int *fd_size) {
@@ -58,22 +65,24 @@ int start_loop(void *args, on_data_receive data_cb, on_new_client client_cb) {
 
 
     int poll_count;
-    do {
+    
+    signal(SIGINT, handle_sigint);
+        
+    while(running) {
 #ifdef __linux__
         
-        poll_count = poll(pfds, *fd_count, -1);
+        poll_count = poll(pfds, *fd_count, infos->timeout);
 
 #elifdef _WIN32
         
-        poll_count = WSAPoll(pfds, *fd_count, -1);
+        poll_count = WSAPoll(pfds, *fd_count, infos->timeout);
 
 #endif
-            
         if(poll_count <= 0){
-            printf("[WARN] exiting...\n");
-            return 1;
-        }else{
-            printf("[LOG] poll_count: %d\n", poll_count);
+            log_warn("poll count <= 0", infos->logs);
+            free(args);
+            free(pfds);
+            return 0;
         }
 
         for(int i = 0; i < *fd_count; i++) {
@@ -87,8 +96,10 @@ int start_loop(void *args, on_data_receive data_cb, on_new_client client_cb) {
                 }
             }
         }
-    } while(true);
+    }
+
+    free(args);
+    free(pfds);
 
     return 0;
 }
-
