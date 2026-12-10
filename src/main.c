@@ -5,7 +5,7 @@
 #define HOST "127.0.0.1"
 #define PORT "6767"
 #define MAX_CONNECTIONS 5
-#define TIMEOUT 10000 //in milliseconds
+#define TIMEOUT -1 //in milliseconds
 
 int main(){
     server_t *server = server_init(HOST, PORT);

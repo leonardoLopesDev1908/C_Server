@@ -37,7 +37,7 @@ server_t *server_init(const char *address, const char *port)
   
     server->socket = get_listener_socket(address, port, 1);
   
-    long max_threads = get_max_threads();
+    //long max_threads = get_max_threads();
     //server->tp = t_pool_init(max_threads);
     //server->parser = parser_init();i
 
@@ -52,6 +52,7 @@ server_t *server_init(const char *address, const char *port)
     return server;
 }
 
+//JUST AND ECHO FOR NOW
 int new_data_cb(poll_info_t *infos, socket_t client_fd) {
      char buffer[BUFFER_SIZE];
      size_t bytes;
@@ -60,6 +61,7 @@ int new_data_cb(poll_info_t *infos, socket_t client_fd) {
 
      if(bytes <= 0){
         printf("[LOG] ending connection with socket %d\n", client_fd); 
+        del_from_pfds(*(infos->poll), client_fd, &(infos->fd_count));
         return 0;
      }
 
@@ -78,15 +80,27 @@ int new_data_cb(poll_info_t *infos, socket_t client_fd) {
     
     */
     
-     log_new_message(buffer, client_fd, infos->logs); 
+    log_new_message(buffer, client_fd, infos->logs); 
+    
+    size_t sent = 0;
+    while(sent < bytes) { 
+        size_t n = send(client_fd, buffer, bytes, 0);
+        
+        if(n < 0) {
+            log_error(strerror(n), NULL);
+            return -1;
+        } else if(n == 0){
+            return -1;
+        }
 
-     return 0;
+        sent += n;
+    }
+
+    return 0;
 }
 
 
 int new_client_cb(poll_info_t *infos){
-    
-    printf("[LOG] new_client_cb\n");
     struct sockaddr_storage remoteaddr;
     socklen_t addrlen = sizeof(remoteaddr);
     socket_t newfd = accept(infos->fd, (struct sockaddr *)&remoteaddr, &addrlen);
@@ -97,7 +111,7 @@ int new_client_cb(poll_info_t *infos){
     }
 
     if (remoteaddr.ss_family != AF_INET) {
-        printf("[ERROR] Only IPv4 addresses are accepted for now\n");
+        log_error("Only IPv4 addresses are accepted for now", infos->logs);
         close_socket(newfd);
         return -1;
     }
@@ -112,7 +126,10 @@ int new_client_cb(poll_info_t *infos){
     }
 
     printf("poll server: new connection from %s on socket %d\n", remote_ip, newfd);  
-    
+   
+    add_to_pfds(infos->poll, newfd, &(infos->fd_count), &(infos->fd_size));
+
+    //maybe use the tpool to asynchronously register logs
     log_new_connection(remote_ip, infos->logs); 
 
     return 0;

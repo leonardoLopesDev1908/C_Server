@@ -4,7 +4,9 @@
 #include <pthread.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <string.h>
 
+#include "log.h"
 #include "poll_config.h"
 #include "sockets.h"
 
@@ -14,12 +16,9 @@ static void handle_sigint(int signum) {
     running = 0;  
 }
 
-//Turn THREAD_SAFE
 void add_to_pfds(struct pollfd **pfds, socket_t newfd, int *fd_count, int *fd_size) {
-    printf("[LOG] add_to_pfds\n");
-
     if(*fd_count == *fd_size){
-        printf("[ERROR] pollfd is currently full\n");
+        log_error("[ERROR] pollfd is currently full\n", NULL);
         return;
     }
 
@@ -29,10 +28,9 @@ void add_to_pfds(struct pollfd **pfds, socket_t newfd, int *fd_count, int *fd_si
     (*fd_count)++;
 }
 
-//Turn THREAD_SAFE
 void del_from_pfds(struct pollfd pfds[], socket_t client_fd, int *fd_count) {
     if(*fd_count == 0){
-        printf("[ERROR] pollfd is empty\n");
+        log_error("[ERROR] pollfd is empty\n", NULL);
         return;
     }
         
@@ -49,8 +47,6 @@ void del_from_pfds(struct pollfd pfds[], socket_t client_fd, int *fd_count) {
 }
 
 int start_loop(void *args, on_data_receive data_cb, on_new_client client_cb) {
-    printf("[LOG] entered on start_loop\n");
-    
     poll_info_t *infos = (poll_info_t*)args;
     
     struct pollfd *pfds = (struct pollfd*)malloc(sizeof(*pfds) * infos->fd_size);
@@ -78,11 +74,16 @@ int start_loop(void *args, on_data_receive data_cb, on_new_client client_cb) {
         poll_count = WSAPoll(pfds, *fd_count, infos->timeout);
 
 #endif
-        if(poll_count <= 0){
-            log_warn("poll count <= 0", infos->logs);
+        if(poll_count == 0){
+            log_warn("poll count == 0", infos->logs);
             free(args);
             free(pfds);
             return 0;
+        } else if(poll_count < 0){
+            log_error(strerror(poll_count), infos->logs);
+            free(args);
+            free(pfds);
+            return -1;
         }
 
         for(int i = 0; i < *fd_count; i++) {
