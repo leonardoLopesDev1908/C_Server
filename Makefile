@@ -1,32 +1,47 @@
-CC := gcc
-CFLAGS := -Wall -Wextra -g
-LDFLAGS := -lpthread
+SRC_DIR := src
+BUILD_DIR := build
 
-BUILD_DIR := ./build
-SRC_DIR := ./src
+EXE := $(BUILD_DIR)/main
+SRC := $(wildcard $(SRC_DIR)/*.c)
+OBJ := $(SRC:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 
-SRCS := $(wildcard $(SRC_DIR)/*.c)
-OBJECTS := $(SRCS:.c=.o)
-TARGET := main
+ROOT_DIR := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
 
-INC_DIRS := $(shell find $(SRC_DIR) include -type d)
-INC_FLAGS := $(addprefix -I, $(INC_DIRS))
+ifeq ($(OS),Windows_NT)
+	SHELL := cmd.exe
+	RM_DIR = rmdir $(BUILD_DIR) -Recurse -Force
+    RM_FILE = del $(EXE).exe
+    MKDIR = mkdir $(BUILD_DIR)
+    TARGET_EXT := .exe
+	LDLIBS := -lws2_32 
+else
+    RM_DIR = rm -rf $(BUILD_DIR)
+    RM_FILE = rm -f $(EXE)
+	MKDIR = mkdir -p $(BUILD_DIR)
+    TARGET_EXT :=
+	LDLIBS := 
+endif
 
-CFLAGS += $(INC_FLAGS)
+CPPFLAGS := -Iinclude -MMD -MP -DROOT_DIR=\"$(ROOT_DIR)\"
+CFLAGS   := -Wall
+LDFLAGS  := -pthread
 
-.PHONY: all clean run
+.PHONY: all clean
 
-all: $(TARGET)
+all: $(EXE)
 
-$(TARGET): $(OBJECTS)
-	@mkdir $(BUILD_DIR)
-	$(CC) $^ -o $@ $(LDFLAGS)
+$(EXE): $(OBJ) | $(BUILD_DIR)
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
-$(BUILD_DIR)/%.o: src/%.c
-	@mkdir $(dir $@) 
-	$(CC) $(CFLAGS) -c $^ -o $@ 
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
+	@echo $(ROOT_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR):
+	$(MKDIR)
 
 clean:
-	rm -f $(BUILD_DIR)
+	$(RM_DIR)
+	$(RM_FILE)
 
--include $(DEPS)
+-include $(OBJ:.o=.d)
