@@ -1,0 +1,22 @@
+Thu Dec 10 08:31:08 2026: Server started on 127.0.0.1:6767
+[WARN] Thu Dec 10 08:31:13 2026: poll count <= 0
+[WARN] Thu Dec 10 08:31:13 2026: Entered server_destroy
+Thu Dec 10 08:37:22 2026: Server started on 127.0.0.1:6767
+Thu Dec 10 08:37:30 2026: New connection from remote 127.0.0.1
+[WARN] Thu Dec 10 08:37:36 2026: poll count <= 0
+[WARN] Thu Dec 10 08:37:36 2026: Entered server_destroy
+Thu Dec 10 08:41:50 2026: Server started on 127.0.0.1:6767
+Thu Dec 10 08:41:57 2026: New connection from remote 127.0.0.1
+[WARN] Thu Dec 10 08:42:00 2026: poll count <= 0
+[WARN] Thu Dec 10 08:42:00 2026: Entered server_destroy
+Thu Dec 10 08:47:39 2026: Server started on 127.0.0.1:6767
+[WARN] Thu Dec 10 08:47:49 2026: poll count <= 0
+[WARN] Thu Dec 10 08:47:49 2026: Entered server_destroy
+Thu Dec 10 08:48:09 2026: Server started on 127.0.0.1:6767
+Thu Dec 10 08:48:11 2026: New connection from remote 127.0.0.1
+[WARN] Thu Dec 10 08:48:13 2026: poll count <= 0
+[WARN] Thu Dec 10 08:48:13 2026: Entered server_destroy
+Thu Dec 10 09:06:29 2026: Server started on 127.0.0.1:6767
+Thu Dec 10 09:06:31 2026: New connection from remote 127.0.0.1
+[WARN] Thu Dec 10 09:06:33 2026: poll count <= 0
+[WARN] Thu Dec 10 09:06:33 2026: Entered server_destroy
