@@ -16,6 +16,7 @@
 #endif
 
 #include "network_init.h"
+#include "parser.h"
 #include "poll_config.h"
 #include "server.h"
 #include "system_info.h"
@@ -52,33 +53,34 @@ server_t *server_init(const char *address, const char *port)
     return server;
 }
 
-//JUST AND ECHO FOR NOW
 int new_data_cb(poll_info_t *infos, socket_t client_fd) {
-     char buffer[BUFFER_SIZE];
-     size_t bytes;
+    char buffer[BUFFER_SIZE];
+    size_t bytes;
 
-     bytes = recv(client_fd, buffer, BUFFER_SIZE, 0);
+    bytes = recv(client_fd, buffer, BUFFER_SIZE, 0);
 
-     if(bytes <= 0){
+    if(bytes <= 0){
         printf("[LOG] ending connection with socket %d\n", client_fd); 
         del_from_pfds(*(infos->poll), client_fd, &(infos->fd_count));
         return 0;
-     }
+    }
 
-     /*
-     request_t* req = parse(buffer);
+    message_t* msg = parse(buffer);
 
-     if(req == NULL){
-     
-     }
-
-     if(req->method == GET){
-     
-     } else {
-     
-     }
-    
-    */
+    switch(msg->method){
+        case GET:
+            
+            break;
+        case POST:
+            break;
+        case DEL:
+            break;
+        case PUT:
+            break;
+        default:
+            log_warn("Unknown message method");
+            break;
+    };
     
     log_new_message(buffer, client_fd, infos->logs); 
     

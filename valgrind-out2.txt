@@ -1,0 +1,188 @@
+==1667== Memcheck, a memory error detector
+==1667== Copyright (C) 2002-2024, and GNU GPL'd, by Julian Seward et al.
+==1667== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==1667== Command: build/main
+==1667== Parent PID: 1143
+==1667== 
+==1667== Invalid read of size 8
+==1667==    at 0x4002E62: log_warn (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x400375B: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Address 0x4a95ad0 is 16 bytes inside a block of size 24 free'd
+==1667==    at 0x48558BF: free (vg_replace_malloc.c:990)
+==1667==    by 0x4002F47: close_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4003741: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Block was alloc'd at
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x4002C33: init_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x40033FF: server_init (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002F71: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== Invalid read of size 8
+==1667==    at 0x4002E95: log_warn (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x400375B: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Address 0x4a95ac0 is 0 bytes inside a block of size 24 free'd
+==1667==    at 0x48558BF: free (vg_replace_malloc.c:990)
+==1667==    by 0x4002F47: close_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4003741: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Block was alloc'd at
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x4002C33: init_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x40033FF: server_init (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002F71: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== Invalid read of size 4
+==1667==    at 0x48E0545: __vfprintf_internal (vfprintf-internal.c:1529)
+==1667==    by 0x48D359B: fprintf (fprintf.c:32)
+==1667==    by 0x4002EB3: log_warn (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x400375B: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Address 0x4a95960 is 192 bytes inside a block of size 472 free'd
+==1667==    at 0x48558BF: free (vg_replace_malloc.c:990)
+==1667==    by 0x48FBBCD: _IO_deallocate_file (libioP.h:970)
+==1667==    by 0x48FBBCD: fclose@@GLIBC_2.2.5 (iofclose.c:74)
+==1667==    by 0x4002F3B: close_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4003741: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Block was alloc'd at
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x48FC7BE: __fopen_internal (iofopen.c:65)
+==1667==    by 0x48FC7BE: fopen@@GLIBC_2.2.5 (iofopen.c:86)
+==1667==    by 0x4002BEE: init_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x40033FF: server_init (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002F71: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== Invalid read of size 4
+==1667==    at 0x48E056D: __vfprintf_internal (vfprintf-internal.c:1533)
+==1667==    by 0x48D359B: fprintf (fprintf.c:32)
+==1667==    by 0x4002EB3: log_warn (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x400375B: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Address 0x4a958a0 is 0 bytes inside a block of size 472 free'd
+==1667==    at 0x48558BF: free (vg_replace_malloc.c:990)
+==1667==    by 0x48FBBCD: _IO_deallocate_file (libioP.h:970)
+==1667==    by 0x48FBBCD: fclose@@GLIBC_2.2.5 (iofclose.c:74)
+==1667==    by 0x4002F3B: close_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4003741: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Block was alloc'd at
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x48FC7BE: __fopen_internal (iofopen.c:65)
+==1667==    by 0x48FC7BE: fopen@@GLIBC_2.2.5 (iofopen.c:86)
+==1667==    by 0x4002BEE: init_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x40033FF: server_init (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002F71: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== Invalid write of size 4
+==1667==    at 0x48E07B3: __vfprintf_internal (vfprintf-internal.c:1533)
+==1667==    by 0x48D359B: fprintf (fprintf.c:32)
+==1667==    by 0x4002EB3: log_warn (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x400375B: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Address 0x4a958a0 is 0 bytes inside a block of size 472 free'd
+==1667==    at 0x48558BF: free (vg_replace_malloc.c:990)
+==1667==    by 0x48FBBCD: _IO_deallocate_file (libioP.h:970)
+==1667==    by 0x48FBBCD: fclose@@GLIBC_2.2.5 (iofclose.c:74)
+==1667==    by 0x4002F3B: close_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4003741: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Block was alloc'd at
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x48FC7BE: __fopen_internal (iofopen.c:65)
+==1667==    by 0x48FC7BE: fopen@@GLIBC_2.2.5 (iofopen.c:86)
+==1667==    by 0x4002BEE: init_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x40033FF: server_init (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002F71: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== Invalid read of size 4
+==1667==    at 0x4917664: pthread_mutex_lock@@GLIBC_2.2.5 (pthread_mutex_lock.c:74)
+==1667==    by 0x40037C1: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  Address 0x10 is not stack'd, malloc'd or (recently) free'd
+==1667== 
+==1667== 
+==1667== Process terminating with default action of signal 11 (SIGSEGV)
+==1667==  Access not within mapped region at address 0x10
+==1667==    at 0x4917664: pthread_mutex_lock@@GLIBC_2.2.5 (pthread_mutex_lock.c:74)
+==1667==    by 0x40037C1: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==  If you believe this happened as a result of a stack
+==1667==  overflow in your program's main thread (unlikely but
+==1667==  possible), you can try to increase the size of the
+==1667==  main thread stack using the --main-stacksize= flag.
+==1667==  The main thread stack size used in this run was 8388608.
+==1667== 
+==1667== HEAP SUMMARY:
+==1667==     in use at exit: 2,009 bytes in 7 blocks
+==1667==   total heap usage: 20 allocs, 13 frees, 11,380 bytes allocated
+==1667== 
+==1667== 15 bytes in 1 blocks are still reachable in loss record 1 of 6
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x492B92E: strdup (strdup.c:42)
+==1667==    by 0x4958DB1: tzset_internal (tzset.c:402)
+==1667==    by 0x49597FC: __tz_convert (tzset.c:577)
+==1667==    by 0x495705C: ctime (ctime.c:27)
+==1667==    by 0x4002ACA: now (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002E6D: log_warn (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x400375B: server_destroy (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002FF8: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== 20 bytes in 1 blocks are still reachable in loss record 2 of 6
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x49583F2: __tzstring_len (tzset.c:98)
+==1667==    by 0x495A6EB: __tzfile_read (tzfile.c:414)
+==1667==    by 0x4958DC8: tzset_internal (tzset.c:405)
+==1667==    by 0x49597FC: __tz_convert (tzset.c:577)
+==1667==    by 0x4002B30: init_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x40033FF: server_init (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002F71: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== 40 bytes in 2 blocks are still reachable in loss record 3 of 6
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x4958391: __tzstring_len (tzset.c:98)
+==1667==    by 0x495A6EB: __tzfile_read (tzfile.c:414)
+==1667==    by 0x4958DC8: tzset_internal (tzset.c:405)
+==1667==    by 0x49597FC: __tz_convert (tzset.c:577)
+==1667==    by 0x4002B30: init_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x40033FF: server_init (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002F71: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== 48 bytes in 1 blocks are still reachable in loss record 4 of 6
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x40033B9: server_init (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002F71: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== 862 bytes in 1 blocks are still reachable in loss record 5 of 6
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x4959DFD: __tzfile_read (tzfile.c:281)
+==1667==    by 0x4958DC8: tzset_internal (tzset.c:405)
+==1667==    by 0x49597FC: __tz_convert (tzset.c:577)
+==1667==    by 0x4002B30: init_log_system (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x40033FF: server_init (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667==    by 0x4002F71: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== 1,024 bytes in 1 blocks are still reachable in loss record 6 of 6
+==1667==    at 0x4852858: malloc (vg_replace_malloc.c:447)
+==1667==    by 0x48FBA0B: _IO_file_doallocate (filedoalloc.c:91)
+==1667==    by 0x490CF45: _IO_doallocbuf (genops.c:373)
+==1667==    by 0x490A5F8: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:781)
+==1667==    by 0x490B1F2: _IO_new_file_xsputn (fileops.c:1307)
+==1667==    by 0x490B1F2: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1260)
+==1667==    by 0x48D4C8D: __printf_buffer_flush_to_file (printf_buffer_to_file.c:59)
+==1667==    by 0x48D4C8D: __printf_buffer_to_file_done (printf_buffer_to_file.c:120)
+==1667==    by 0x48E0773: __vfprintf_internal (vfprintf-internal.c:1549)
+==1667==    by 0x48D4132: printf (printf.c:33)
+==1667==    by 0x4002FA1: main (in /mnt/c/Users/teste/Desktop/Programacao/C-C++/C/C_Server/build/main)
+==1667== 
+==1667== LEAK SUMMARY:
+==1667==    definitely lost: 0 bytes in 0 blocks
+==1667==    indirectly lost: 0 bytes in 0 blocks
+==1667==      possibly lost: 0 bytes in 0 blocks
+==1667==    still reachable: 2,009 bytes in 7 blocks
+==1667==         suppressed: 0 bytes in 0 blocks
+==1667== 
+==1667== For lists of detected and suppressed errors, rerun with: -s
+==1667== ERROR SUMMARY: 6 errors from 6 contexts (suppressed: 0 from 0)

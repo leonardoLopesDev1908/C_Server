@@ -1,0 +1,8 @@
+Tue Dec 15 18:34:39 2026: Server started on 192.168.15.6:6767
+[ERROR] Tue Dec 15 18:34:39 2026: Unknown error
+[WARN] Tue Dec 15 18:34:39 2026: Entered server_destroy
+Tue Dec 15 18:35:34 2026: Server started on 127.0.0.1:6767
+Tue Dec 15 18:35:48 2026: New connection from remote 127.0.0.1
+Tue Dec 15 18:35:48 2026: New message from socket 308
+Tue Dec 15 18:35:59 2026: New connection from remote 127.0.0.1
+Tue Dec 15 18:35:59 2026: New message from socket 292
