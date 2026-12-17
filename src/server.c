@@ -67,6 +67,7 @@ int new_data_cb(poll_info_t *infos, socket_t client_fd) {
 
     message_t* msg = parse(buffer);
 
+
     switch(msg->method){
         case GET:
             
@@ -78,7 +79,7 @@ int new_data_cb(poll_info_t *infos, socket_t client_fd) {
         case PUT:
             break;
         default:
-            log_warn("Unknown message method");
+            log_warn("Unknown message method", infos->logs);
             break;
     };
     
